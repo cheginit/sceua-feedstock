@@ -54,6 +54,13 @@ tests:
         assert sceua.__version__ == "${{ version }}"
         result = sceua.minimize(lambda x: float((x[0] - 0.3) ** 2), [(-2, 2)], seed=0, max_workers=2)
         assert result.success and result.fun < 1e-8
+  - requirements:
+      run:
+        - abi3audit
+    script:
+      - if: unix
+        then: abi3audit $SP_DIR/sceua/_core.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}
+        else: abi3audit %SP_DIR%\sceua\_core.pyd -s -v --assume-minimum-abi3 ${{ python_min }}
 
 about:
   summary: Shuffled Complex Evolution (SCE-UA) optimizer in Rust with a Python API, for model calibration.
