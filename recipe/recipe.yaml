@@ -2,7 +2,7 @@ schema_version: 1
 
 context:
   name: sceua
-  version: "0.2.0"
+  version: "0.3.0"
   python_min: "3.13"
 
 package:
@@ -11,40 +11,59 @@ package:
 
 source:
   url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/sceua-${{ version }}.tar.gz
-  sha256: d2cda78b6dfd2c0722dfdb0da42831184d37ef79a5087a0e05bdd97253350a4b
+  sha256: 2613779c9ce703c5e35b6f4c24d6a1ac505810d4cff8a70842a219e92b9e8f6c
 
 build:
-  noarch: python
-  script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
   number: 0
+  # One abi3 build serves every Python from python_min on.
+  python:
+    version_independent: true
+  script:
+    - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
+    - ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
 
 requirements:
+  build:
+    - ${{ compiler('c') }}
+    - ${{ stdlib('c') }}
+    - ${{ compiler('rust') }}
+    - cargo-bundle-licenses
   host:
     - python ${{ python_min }}.*
-    - hatch-vcs
-    - hatchling
+    - python-abi3
+    - maturin >=1.4,<2
     - pip
   run:
     - python >=${{ python_min }}
     - numpy >=2
-    - scipy >=1.15
 
 tests:
   - python:
       imports:
         - sceua
+        - sceua._core
       pip_check: true
       python_version:
         - ${{ python_min }}.*
         - "*"
+  - script:
+      interpreter: python
+      content: |
+        import sceua
+
+        assert sceua.__version__ == "${{ version }}"
+        result = sceua.minimize(lambda x: float((x[0] - 0.3) ** 2), [(-2, 2)], seed=0, max_workers=2)
+        assert result.success and result.fun < 1e-8
 
 about:
-  summary: Parameter calibration using Shuffle Complex Evolution algorithm.
+  summary: Shuffled Complex Evolution (SCE-UA) optimizer in Rust with a Python API, for model calibration.
   license: MIT
-  license_file: LICENSE
-  homepage: https://sceua.readthedocs.io/en/latest/
-  repository: https://github.com/cheginit/sceua/
-  documentation: https://sceua.readthedocs.io/en/latest/
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
+  homepage: https://github.com/cheginit/sceua
+  repository: https://github.com/cheginit/sceua
+  documentation: https://cheginit.github.io/sceua/
 
 extra:
   recipe-maintainers:
