@@ -2,8 +2,8 @@ schema_version: 1
 
 context:
   name: sceua
-  version: "0.3.0"
-  python_min: "3.13"
+  version: "0.3.1"
+  python_min: "3.12"
 
 package:
   name: ${{ name|lower }}
@@ -11,7 +11,7 @@ package:
 
 source:
   url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/sceua-${{ version }}.tar.gz
-  sha256: 2613779c9ce703c5e35b6f4c24d6a1ac505810d4cff8a70842a219e92b9e8f6c
+  sha256: 46e3a81e234a4f1fcb471600c28fd01bedda9afc6b16d11786ef051703b871d4
 
 build:
   number: 0
